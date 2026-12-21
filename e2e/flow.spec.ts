@@ -1,12 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { tabTo } from './keyboard';
 
 test('check an offer with the keyboard', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Lichtenberg/ }).focus();
+  await tabTo(page, page.getByRole('button', { name: /Lichtenberg/ }));
   await page.keyboard.press('Enter');
   await expect(page.getByText('Nothing strange found.')).toBeVisible();
-  await page.getByLabel('A deposit to send me the keys by post').focus();
+  await tabTo(page, page.getByLabel('A deposit to send me the keys by post'));
   await page.keyboard.press('Space');
   await expect(page.getByText('Do not pay.')).toBeVisible();
 });

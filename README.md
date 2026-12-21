@@ -12,7 +12,7 @@ Checking a flat offer in Germany before paying anything. It looks at the deposit
 
 **A scam hides the plan.** When the verdict is "do not pay", the deposit plan disappears. Showing how to pay in three parts next to a fake offer would be the wrong message.
 
-**Money in cents, dates at noon,** like the other apps.
+**Money in cents, dates at noon,** like the other apps. The three deposit parts are whole cents, with any leftover cent in the last one, and a start on 31 January pays the next part on 28 February, not 3 March.
 
 ## What the tests caught
 

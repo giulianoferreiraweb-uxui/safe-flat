@@ -1,4 +1,5 @@
 // Checking a flat offer in Germany before paying anything.
+// Money is in cents, so the sums stay exact. The local rent is in cents per m².
 
 export type Offer = {
   id: string;
@@ -25,26 +26,33 @@ export type Finding = { id: CheckId; level: 'stop' | 'warn' };
 export type Verdict = 'stop' | 'check' | 'ok';
 
 export const toDate = (date: string | Date): Date => (typeof date === 'string' && date.length === 10 ? new Date(`${date}T12:00`) : new Date(date));
-const cents = (n: number): number => Math.round(n * 100) / 100;
 
 // The deposit may be at most three months of cold rent (no service charges).
-export const depositCap = (coldRent: number): number => cents(coldRent * 3);
+export const depositCap = (coldRent: number): number => coldRent * 3;
 
 // A cash deposit can be paid in three equal parts: at the start, then with the next two rents.
+// Any cent left over from the division goes into the last part.
 export function installments(deposit: number, start: string): { date: Date; amount: number }[] {
-  const part = cents(deposit / 3);
-  return [0, 1, 2].map(i => {
-    const date = toDate(start);
-    date.setMonth(date.getMonth() + i);
-    return { date, amount: i === 2 ? cents(deposit - part * 2) : part };
-  });
+  const part = Math.floor(deposit / 3);
+  return [0, 1, 2].map(i => ({ date: addMonths(start, i), amount: i === 2 ? deposit - part * 2 : part }));
+}
+
+// A start on 31 January pays the next part on 28 February, not 3 March. Date.setMonth alone would roll over.
+export function addMonths(date: string | Date, months: number): Date {
+  const first = toDate(date);
+  const end = new Date(first);
+  end.setDate(1);
+  end.setMonth(end.getMonth() + months);
+  const last = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+  end.setDate(Math.min(first.getDate(), last));
+  return end;
 }
 
 // Rent control: in tight markets a new contract may be at most 10% above the local comparative rent.
 // Flats first rented after 1 October 2014 are not covered.
 export function rentLimit({ size, localRent, firstRented }: Pick<Offer, 'size' | 'localRent' | 'firstRented'>): number | null {
   if (toDate(firstRented) > toDate('2014-10-01')) return null;
-  return cents(size * localRent * 1.1);
+  return Math.round(size * localRent * 1.1);
 }
 
 export function checks(offer: Offer): Finding[] {

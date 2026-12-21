@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { checks, depositCap, installments, verdict, type Offer } from './rules';
+import { checks, depositCap, installments, toDate, verdict, type Offer } from './rules';
 import { words, type Lang } from './words';
 
 type Question = 'payBeforeViewing' | 'keyByPost' | 'depositBeforeContract' | 'messengerOnly';
@@ -7,18 +7,18 @@ type Question = 'payBeforeViewing' | 'keyByPost' | 'depositBeforeContract' | 'me
 // Fictional offers in Berlin.
 const OFFERS: Offer[] = [
   {
-    id: 'a', place: 'Prenzlauer Berg', size: 62, coldRent: 360, service: 90, localRent: 11.2, firstRented: '1996-01-01',
-    deposit: 1080, agentFee: 0, agentHiredBy: 'landlord', iban: 'GB33 BUKB 2020 1555 5555 55', start: '2027-02-01',
+    id: 'a', place: 'Prenzlauer Berg', size: 62, coldRent: 36000, service: 9000, localRent: 1120, firstRented: '1996-01-01',
+    deposit: 108000, agentFee: 0, agentHiredBy: 'landlord', iban: 'GB33 BUKB 2020 1555 5555 55', start: '2027-02-01',
     payBeforeViewing: true, keyByPost: true, depositBeforeContract: true, messengerOnly: true
   },
   {
-    id: 'b', place: 'Neukölln', size: 58, coldRent: 820, service: 190, localRent: 10.4, firstRented: '2001-09-01',
-    deposit: 3280, agentFee: 1950, agentHiredBy: 'landlord', iban: 'DE12 1001 0010 0123 4567 89', start: '2027-02-01',
+    id: 'b', place: 'Neukölln', size: 58, coldRent: 82000, service: 19000, localRent: 1040, firstRented: '2001-09-01',
+    deposit: 328000, agentFee: 195000, agentHiredBy: 'landlord', iban: 'DE12 1001 0010 0123 4567 89', start: '2027-02-01',
     payBeforeViewing: false, keyByPost: false, depositBeforeContract: false, messengerOnly: false
   },
   {
-    id: 'c', place: 'Lichtenberg', size: 54, coldRent: 610, service: 170, localRent: 9.6, firstRented: '2019-04-01',
-    deposit: 1830, agentFee: 0, agentHiredBy: 'landlord', iban: 'DE44 5001 0517 5407 3249 31', start: '2027-03-01',
+    id: 'c', place: 'Lichtenberg', size: 54, coldRent: 61000, service: 17000, localRent: 960, firstRented: '2019-04-01',
+    deposit: 183000, agentFee: 0, agentHiredBy: 'landlord', iban: 'DE44 5001 0517 5407 3249 31', start: '2027-03-01',
     payBeforeViewing: false, keyByPost: false, depositBeforeContract: false, messengerOnly: false
   }
 ];
@@ -30,7 +30,8 @@ export function App() {
 
   const w = words[lang];
   const locale = lang === 'de' ? 'de-DE' : 'en-GB';
-  const money = (n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+  // Whole euros without ,00; cents only when there are some.
+  const money = (cents: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(cents / 100);
   const day = (date: Date) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 
   const offer = offers.find(item => item.id === openId)!;
@@ -99,7 +100,7 @@ export function App() {
           <dt>{w.cold}</dt><dd>{money(offer.coldRent)}</dd>
           <dt>{w.service}</dt><dd>{money(offer.service)}</dd>
           <dt>{w.local}</dt><dd>{money(offer.localRent)}/m²</dd>
-          <dt>{w.firstRented}</dt><dd>{day(new Date(`${offer.firstRented}T12:00`))}</dd>
+          <dt>{w.firstRented}</dt><dd>{day(toDate(offer.firstRented))}</dd>
           <dt>{w.deposit}</dt><dd className={offer.deposit > cap ? 'bad' : ''}>{money(offer.deposit)}</dd>
           <dt>{w.fee}</dt><dd className={offer.agentFee > 0 ? 'bad' : ''}>{offer.agentFee ? money(offer.agentFee) : w.none}</dd>
           <dt>{w.iban}</dt><dd className="mono">{offer.iban}</dd>
