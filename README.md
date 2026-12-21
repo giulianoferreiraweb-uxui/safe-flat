@@ -1,5 +1,7 @@
 # Safe Flat
 
+[![CI](https://github.com/giulianoferreiraweb-ai/safe-flat/actions/workflows/ci.yml/badge.svg)](https://github.com/giulianoferreiraweb-ai/safe-flat/actions/workflows/ci.yml)
+
 Checking a flat offer in Germany before paying anything. It looks at the deposit, the agent fee, the rent limit and the classic scam signs, and says: do not pay, ask first, or nothing strange found.
 
 [Case study on Behance](https://www.behance.net/gallery/260280889/Safe-Flat-Checking-flat-offers-in-Germany-UXUI)
